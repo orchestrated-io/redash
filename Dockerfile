@@ -140,7 +140,7 @@ RUN python3 -m pip uninstall -y pip && rm -f /usr/local/bin/uv
 # Drop compile-only OS packages from the runtime image (gcc, *-dev, optional DB client headers).
 RUN <<EOF
   set -e
-  purge="build-essential pkg-config libffi-dev libpq-dev libssl-dev git-core"
+  purge="build-essential pkg-config libffi-dev libpq-dev libssl-dev git git-core"
   if echo "$install_groups" | tr ',' ' ' | grep -qx all_ds; then
     purge="$purge g++ unixodbc-dev libkrb5-dev default-libmysqlclient-dev freetds-dev libsasl2-dev libsasl2-modules-gssapi-mit"
   fi
