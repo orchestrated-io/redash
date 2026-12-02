@@ -54,8 +54,10 @@ RUN useradd --create-home redash
 RUN <<EOF
   set -e
   install_trixie_security_runtime_libs() {
-    # DSA-6582 / CVE-2026-111497, DSA-6613 / CVE-2026-85091 & CVE-2026-76844 — trixie-security.
-    apt-get install -y --no-install-recommends -t trixie-security libbrotli1 zlib1g
+    # trixie-security point releases (glibc, krb5, sudo, nghttp2, zlib, brotli, zstd, …).
+    apt-get install -y --no-install-recommends -t trixie-security \
+      libbrotli1 zlib1g libc6 libc-bin sudo libnghttp2-14 libzstd1 \
+      libkrb5-3 libgssapi-krb5-2 libk5crypto3 libkrb5support0 libcom-err2
   }
   db_build_deps=""
   if echo "$install_groups" | tr ',' ' ' | grep -qx all_ds; then
@@ -148,7 +150,9 @@ RUN <<EOF
   apt-get purge -y --auto-remove ${purge}
   apt-get autoremove -y --purge
   apt-get upgrade -y --no-install-recommends
-  apt-get install -y --no-install-recommends -t trixie-security libbrotli1 zlib1g
+  apt-get install -y --no-install-recommends -t trixie-security \
+    libbrotli1 zlib1g libc6 libc-bin sudo libnghttp2-14 libzstd1 \
+    libkrb5-3 libgssapi-krb5-2 libk5crypto3 libkrb5support0 libcom-err2
   apt-get clean
   rm -rf /var/lib/apt/lists/*
 EOF
