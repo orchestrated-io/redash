@@ -105,6 +105,8 @@ COPY pyproject.toml uv.lock ./
 ARG UV_OPTIONS="--frozen --no-install-project --no-default-groups"
 # Slim Athena-only image: install_groups="main,athena"
 ARG install_groups="main,athena"
+# Set to 1 for TeamForm ECR Athena images; CI passes athena_only_image=0
+ARG athena_only_image=1
 ARG TARGETPLATFORM
 ARG databricks_odbc_driver_url=https://databricks-bi-artifacts.s3.us-east-2.amazonaws.com/simbaspark-drivers/odbc/2.6.26/SimbaSparkODBC-2.6.26.1045-Debian-64bit.zip
 
@@ -123,8 +125,9 @@ RUN --mount=type=cache,target=/root/.cache/uv <<EOF
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     if [ "$TARGETPLATFORM" = "linux/amd64" ]; then
-      curl https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-      curl https://packages.microsoft.com/config/debian/13/prod.list > /etc/apt/sources.list.d/mssql-release.list
+      curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+      printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/13/prod trixie main\n' \
+        > /etc/apt/sources.list.d/mssql-release.list
       apt-get update
       ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends msodbcsql18
       apt-get clean
@@ -187,8 +190,7 @@ WORKDIR /app
 
 COPY --from=python-builder /usr/local /usr/local
 
-ENV REDASH_ENABLED_QUERY_RUNNERS=redash.query_runner.athena,redash.query_runner.query_results
-
+ARG athena_only_image=1
 COPY --chown=redash . /app
 COPY --from=frontend-builder --chown=redash /frontend/client/dist /app/client/dist
 # Frontend lockfiles are build-only; drop them so Inspector does not flag devDependency CVEs.
@@ -198,6 +200,10 @@ RUN rm -f \
   /app/pnpm-workspace.yaml \
   /app/.npmrc \
   /app/viz-lib/package.json
+RUN if [ "$athena_only_image" = "1" ] || [ "$athena_only_image" = "true" ]; then \
+  printf '%s\n' 'export REDASH_ENABLED_QUERY_RUNNERS=redash.query_runner.athena,redash.query_runner.query_results' \
+    > /app/.athena_only_query_runners; \
+  fi
 RUN chown redash /app
 USER redash
 
