@@ -20,4 +20,7 @@ DOMPurify.addHook("afterSanitizeAttributes", function (node) {
 
 export { DOMPurify };
 
-export default DOMPurify.sanitize;
+type Sanitize = typeof DOMPurify.sanitize;
+const sanitize: Sanitize = DOMPurify.sanitize;
+
+export default sanitize;

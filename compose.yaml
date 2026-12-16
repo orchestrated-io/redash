@@ -12,7 +12,7 @@ x-redash-service: &redash-service
     context: .
     args:
       skip_frontend_build: "" # set to empty string to build
-      poetry_groups: athena,dev # dev compose: pytest + all query runners for tests
+      install_groups: main,athena,dev # dev compose: pytest + Athena + all query runners for tests
   volumes:
     - .:/app
   env_file:
