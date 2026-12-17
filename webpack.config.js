@@ -90,7 +90,9 @@ const config = {
     extensions: [".js", ".jsx", ".ts", ".tsx"],
     alias: {
       "@": appPath,
-      extensions: extensionPath
+      extensions: extensionPath,
+      // DOMPurify 3 defaults to CJS in some webpack resolutions; use the browser UMD build.
+      dompurify: require.resolve("dompurify/dist/purify.js"),
     },
     fallback: {
       fs: false,

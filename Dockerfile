@@ -125,8 +125,11 @@ RUN --mount=type=cache,target=/root/.cache/uv <<EOF
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     if [ "$TARGETPLATFORM" = "linux/amd64" ]; then
-      curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-      printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/13/prod trixie main\n' \
+      curl -fsSL \
+        https://packages.microsoft.com/keys/microsoft.asc \
+        https://packages.microsoft.com/keys/microsoft-2025.asc \
+        | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+      curl -fsSL https://packages.microsoft.com/config/debian/13/prod.list \
         > /etc/apt/sources.list.d/mssql-release.list
       apt-get update
       ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends msodbcsql18

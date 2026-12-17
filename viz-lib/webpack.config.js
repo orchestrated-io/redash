@@ -15,6 +15,9 @@ module.exports = {
   resolve: {
     symlinks: false,
     extensions: [".js", ".jsx", ".ts", ".tsx"],
+    alias: {
+      dompurify: require.resolve("dompurify/dist/purify.js"),
+    },
     fallback: {
       fs: false,
       path: false,
