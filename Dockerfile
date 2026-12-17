@@ -1,4 +1,22 @@
-FROM node:24-bookworm AS frontend-builder
+FROM node:24-trixie AS frontend-builder
+
+# ECR scans all image layers; refresh OS packages in the Node build stage too.
+RUN set -eux; \
+  printf 'deb http://deb.debian.org/debian-security trixie-security main\n' \
+    > /etc/apt/sources.list.d/trixie-security.list; \
+  printf 'deb http://deb.debian.org/debian trixie-updates main\n' \
+    > /etc/apt/sources.list.d/trixie-updates.list; \
+  apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-security upgrade && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
+  printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list && \
+  printf 'Package: *\nPin: release a=sid\nPin-Priority: 100\n\nPackage: zlib1g\nPin: release a=sid\nPin-Priority: 1001\n' \
+    > /etc/apt/preferences.d/sid-zlib.pref && \
+  apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install zlib1g && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade gzip libpcre2-8-0 && \
+  apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN npm install --global pnpm@10.30.3
 
@@ -39,69 +57,45 @@ RUN --mount=type=cache,id=pnpm-store,target=/frontend/.cache/pnpm,uid=1001,gid=1
   fi
 EOF
 
-FROM python:3.13-slim-bookworm
+FROM python:3.13-slim-trixie AS python-builder
 
-EXPOSE 5000
+# trixie-security / trixie-updates for stable security fixes; trixie-proposed-updates for
+# in-flight fixes. CVE backports for glibc/zlib may require a pinned sid install after upgrades.
+RUN set -eux; \
+  printf 'deb http://deb.debian.org/debian-security trixie-security main\n' \
+    > /etc/apt/sources.list.d/trixie-security.list; \
+  printf 'deb http://deb.debian.org/debian trixie-updates main\n' \
+    > /etc/apt/sources.list.d/trixie-updates.list; \
+  printf 'deb http://deb.debian.org/debian trixie-proposed-updates main\n' \
+    > /etc/apt/sources.list.d/trixie-proposed-updates.list
 
-RUN useradd --create-home redash
-
-# Ubuntu packages
 RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-security upgrade && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
+  printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list && \
+  printf 'Package: *\nPin: release a=sid\nPin-Priority: 100\n\nPackage: libc6 libc-bin libc-gconv-modules-extra zlib1g\nPin: release a=sid\nPin-Priority: 1001\n' \
+    > /etc/apt/preferences.d/sid-glibc.pref && \
+  apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install libc6 libc-bin zlib1g && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade gzip libpcre2-8-0 && \
   apt-get install -y --no-install-recommends \
   pkg-config \
   curl \
   gnupg \
   build-essential \
-  pwgen \
-  libffi-dev \
-  sudo \
   git-core \
-  # Kerberos, needed for MS SQL Python driver to compile on arm64
-  libkrb5-dev \
-  # Postgres client
+  libffi-dev \
   libpq-dev \
-  # ODBC support:
-  g++ unixodbc-dev \
-  # for SAML
-  xmlsec1 \
-  # Additional packages required for data sources:
   libssl-dev \
-  default-libmysqlclient-dev \
-  freetds-dev \
-  libsasl2-dev \
-  unzip \
-  libsasl2-modules-gssapi-mit && \
+  unzip && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*
 
-
-ARG TARGETPLATFORM
-ARG databricks_odbc_driver_url=https://databricks-bi-artifacts.s3.us-east-2.amazonaws.com/simbaspark-drivers/odbc/2.6.26/SimbaSparkODBC-2.6.26.1045-Debian-64bit.zip
-RUN <<EOF
-  if [ "$TARGETPLATFORM" = "linux/amd64" ]; then
-    curl https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-    curl https://packages.microsoft.com/config/debian/12/prod.list > /etc/apt/sources.list.d/mssql-release.list
-    apt-get update
-    ACCEPT_EULA=Y apt-get install  -y --no-install-recommends msodbcsql18
-    apt-get clean
-    rm -rf /var/lib/apt/lists/*
-    curl "$databricks_odbc_driver_url" --location --output /tmp/simba_odbc.zip
-    chmod 600 /tmp/simba_odbc.zip
-    unzip /tmp/simba_odbc.zip -d /tmp/simba
-    dpkg -i /tmp/simba/*.deb
-    printf "[Simba]\nDriver = /opt/simba/spark/lib/64/libsparkodbc_sb64.so" >> /etc/odbcinst.ini
-    rm /tmp/simba_odbc.zip
-    rm -rf /tmp/simba
-  fi
-EOF
-
 WORKDIR /app
 
-# Install uv (pinned) from the official distroless image for a reproducible build.
 COPY --from=ghcr.io/astral-sh/uv:0.11.6 /uv /usr/local/bin/uv
 
-# Install into the system environment rather than a project-local virtualenv,
-# so console scripts (gunicorn, supervisord, rq, ...) are on PATH.
 ENV UV_PROJECT_ENVIRONMENT=/usr/local
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
@@ -109,14 +103,46 @@ ENV UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock ./
 
 ARG UV_OPTIONS="--frozen --no-install-project --no-default-groups"
-# for LDAP authentication, install with the `ldap3` group
-# disabled by default due to GPL license conflict
 # Slim Athena-only image: install_groups="main,athena"
-ARG install_groups="main,all_ds,dev"
-# Translate the comma-separated install_groups list into uv flags. "main"
-# refers to the project's base dependencies (always installed); every other
-# entry maps to a uv dependency group.
+ARG install_groups="main,athena"
+# Set to 1 for TeamForm ECR Athena images; CI passes athena_only_image=0
+ARG athena_only_image=1
+ARG TARGETPLATFORM
+ARG databricks_odbc_driver_url=https://databricks-bi-artifacts.s3.us-east-2.amazonaws.com/simbaspark-drivers/odbc/2.6.26/SimbaSparkODBC-2.6.26.1045-Debian-64bit.zip
+
 RUN --mount=type=cache,target=/root/.cache/uv <<EOF
+  set -eux
+  if echo ",${install_groups}," | grep -q ',all_ds,'; then
+    apt-get update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      libkrb5-dev \
+      default-libmysqlclient-dev \
+      freetds-dev \
+      unixodbc-dev \
+      g++ \
+      libsasl2-dev \
+      libsasl2-modules-gssapi-mit
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+    if [ "$TARGETPLATFORM" = "linux/amd64" ]; then
+      curl -fsSL \
+        https://packages.microsoft.com/keys/microsoft.asc \
+        https://packages.microsoft.com/keys/microsoft-2025.asc \
+        | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+      curl -fsSL https://packages.microsoft.com/config/debian/13/prod.list \
+        > /etc/apt/sources.list.d/mssql-release.list
+      apt-get update
+      ACCEPT_EULA=Y DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends msodbcsql18
+      apt-get clean
+      rm -rf /var/lib/apt/lists/*
+      curl "$databricks_odbc_driver_url" --location --output /tmp/simba_odbc.zip
+      chmod 600 /tmp/simba_odbc.zip
+      unzip /tmp/simba_odbc.zip -d /tmp/simba
+      dpkg -i /tmp/simba/*.deb
+      printf "[Simba]\nDriver = /opt/simba/spark/lib/64/libsparkodbc_sb64.so" >> /etc/odbcinst.ini
+      rm -rf /tmp/simba_odbc.zip /tmp/simba
+    fi
+  fi
   group_flags=""
   for group in $(echo "$install_groups" | tr ',' ' '); do
     if [ "$group" != "main" ]; then
@@ -126,8 +152,61 @@ RUN --mount=type=cache,target=/root/.cache/uv <<EOF
   uv sync $UV_OPTIONS $group_flags
 EOF
 
+FROM python:3.13-slim-trixie
+
+EXPOSE 5000
+
+RUN useradd --create-home redash
+
+RUN set -eux; \
+  printf 'deb http://deb.debian.org/debian-security trixie-security main\n' \
+    > /etc/apt/sources.list.d/trixie-security.list; \
+  printf 'deb http://deb.debian.org/debian trixie-updates main\n' \
+    > /etc/apt/sources.list.d/trixie-updates.list; \
+  printf 'deb http://deb.debian.org/debian trixie-proposed-updates main\n' \
+    > /etc/apt/sources.list.d/trixie-proposed-updates.list
+
+# Runtime OS packages only (build tools stay in python-builder).
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-security upgrade && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
+  printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list && \
+  printf 'Package: *\nPin: release a=sid\nPin-Priority: 100\n\nPackage: libc6 libc-bin libc-gconv-modules-extra zlib1g\nPin: release a=sid\nPin-Priority: 1001\n' \
+    > /etc/apt/preferences.d/sid-glibc.pref && \
+  apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install libc6 libc-bin zlib1g && \
+  DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade gzip libpcre2-8-0 && \
+  apt-get install -y --no-install-recommends \
+  libpq5 \
+  xmlsec1 && \
+  DEBIAN_FRONTEND=noninteractive apt-get remove -y --allow-remove-essential --purge \
+  perl-base \
+  libncursesw6 \
+  ncurses-bin \
+  ncurses-base && \
+  apt-get autoremove -y && \
+  apt-get clean && \
+  rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY --from=python-builder /usr/local /usr/local
+
+ARG athena_only_image=1
 COPY --chown=redash . /app
 COPY --from=frontend-builder --chown=redash /frontend/client/dist /app/client/dist
+# Frontend lockfiles are build-only; drop them so Inspector does not flag devDependency CVEs.
+RUN rm -f \
+  /app/package.json \
+  /app/pnpm-lock.yaml \
+  /app/pnpm-workspace.yaml \
+  /app/.npmrc \
+  /app/viz-lib/package.json
+RUN if [ "$athena_only_image" = "1" ] || [ "$athena_only_image" = "true" ]; then \
+  printf '%s\n' 'export REDASH_ENABLED_QUERY_RUNNERS=redash.query_runner.athena,redash.query_runner.query_results' \
+    > /app/.athena_only_query_runners; \
+  fi
 RUN chown redash /app
 USER redash
 

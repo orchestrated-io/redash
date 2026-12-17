@@ -3,6 +3,7 @@ x-redash-service: &redash-service
     context: ../
     args:
       install_groups: "main"
+      athena_only_image: "0"
       code_coverage: ${CODE_COVERAGE}
 x-redash-environment: &redash-environment
   REDASH_LOG_LEVEL: "INFO"

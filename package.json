@@ -52,7 +52,7 @@
     "classnames": "^2.2.6",
     "d3": "^3.5.17",
     "debug": "^3.2.7",
-    "dompurify": "^2.0.17",
+    "dompurify": "^3.5.0",
     "elliptic": "^6.6.0",
     "font-awesome": "^4.7.0",
     "history": "^4.10.1",
@@ -168,10 +168,14 @@
     ],
     "moduleNameMapper": {
       "^@/(.*)": "<rootDir>/app/$1",
-      "\\.(css|less)$": "identity-obj-proxy"
+      "\\.(css|less)$": "identity-obj-proxy",
+      "^decode-uri-component$": "<rootDir>/app/__tests__/decode-uri-component-shim.js"
     },
     "testPathIgnorePatterns": [
       "<rootDir>/app/__tests__/"
+    ],
+    "transformIgnorePatterns": [
+      "/node_modules/.pnpm/(?!(dompurify)@)"
     ]
   },
   "nyc": {
@@ -208,7 +212,13 @@
       "axios": "1.18.0",
       "picomatch": "^4.0.4",
       "micromatch": "^4.0.8",
-      "cookie": "^0.7.2"
+      "cookie": "^0.7.2",
+      "cross-spawn": "^7.0.6",
+      "decode-uri-component": "^0.5.1",
+      "dompurify": "^3.5.0",
+      "http-proxy-middleware": "^4.2.2",
+      "systeminformation": "^5.33.16",
+      "ws": "^8.23.0"
     }
   }
 }
