@@ -42,7 +42,7 @@ overrides:
   webpack-dev-middleware: ^8.3.0
   webpack-dev-server: ^6.0.0
   '@cypress/request': ^3.0.4
-  cross-spawn: 6.0.7
+  cross-spawn: 6.0.8
   http-proxy-middleware: ^4.2.2
   terser: ^5.51.3
   request: npm:@cypress/request@3.0.4
@@ -104,8 +104,8 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(supports-color@8.1.1)
       dompurify:
-        specifier: ^3.4.17
-        version: 3.4.17
+        specifier: ^3.5.0
+        version: 3.5.1
       font-awesome:
         specifier: ^4.7.0
         version: 4.7.0
@@ -433,8 +433,8 @@ importers:
         specifier: ^3.1.0
         version: 3.2.7(supports-color@8.1.1)
       dompurify:
-        specifier: ^3.4.17
-        version: 3.4.17
+        specifier: ^3.5.0
+        version: 3.5.1
       font-awesome:
         specifier: ^4.7.0
         version: 4.7.0
@@ -2624,6 +2624,7 @@ packages:
 
   '@ungap/structured-clone@1.3.0':
     resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
+    deprecated: Potential CWE-502 - Update to 1.3.1 or higher
 
   '@unrs/resolver-binding-android-arm-eabi@1.11.1':
     resolution: {integrity: sha512-ppLRUgHVaGRWUx0R0Ut06Mjo9gBaBkg3v/8AxusGLhsIotbBLuRk51rAzqLC8gq6NyyAojEXglNjzf6R948DNw==}
@@ -3626,8 +3627,8 @@ packages:
     resolution: {integrity: sha512-a9VY2doMBmzRollJB3Ft3/Y5fBceSWJ4gdyVsg4/d7nP1S4715VG939s2VnITDj79YBmRgKhjGjNRv1c+Kre1g==}
     hasBin: true
 
-  cross-spawn@6.0.7:
-    resolution: {integrity: sha512-n0YXXOyVjb+5jUAYaqdDaw8LuwC1q94FPoeXAtGgcpHi6uo/eq8LJfN22Ssq8FfcALRit3pEKI6WQsWGx5Nj5A==}
+  cross-spawn@6.0.8:
+    resolution: {integrity: sha512-sdcutoKnrvPhoH0aJCndN6IMD4B5qIF98Oueylu1MhkXQ5GSnXfBLI7CvIVn4xVR/hCJ/ZYKYWaa2dDHZtuw+g==}
     engines: {node: '>=4.8'}
 
   css-font-size-keywords@1.0.0:
@@ -3968,8 +3969,8 @@ packages:
     resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
     engines: {node: '>= 4'}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   domutils@2.8.0:
     resolution: {integrity: sha512-w96Cjofp72M5IIhpjgobBimYEfoPjx1Vx0BSX9P30WBdZW2WIKU0T1Bd0kz2eNZ9ikjKgHbEyKx8BB6H1L3h3A==}
@@ -7929,6 +7930,7 @@ packages:
 
   webpack-build-notifier@3.1.0:
     resolution: {integrity: sha512-bC6ozsAxVr/676AbESQmgBRBCmFZ2dAQKgSgSxAXBwfqCbXNyzBYK/RjDfswqGHuKcD5BYyHL0iJKk9aQHJGqg==}
+    deprecated: No longer maintained
     peerDependencies:
       webpack: ^5.0.0
 
@@ -10028,15 +10030,19 @@ snapshots:
       '@percy/cli-command': 1.32.11(typescript@5.9.3)
       '@percy/cli-exec': 1.32.11(typescript@5.9.3)
     transitivePeerDependencies:
+      - bufferutil
       - supports-color
       - typescript
+      - utf-8-validate
 
   '@percy/cli-build@1.32.11(typescript@5.9.3)':
     dependencies:
       '@percy/cli-command': 1.32.11(typescript@5.9.3)
     transitivePeerDependencies:
+      - bufferutil
       - supports-color
       - typescript
+      - utf-8-validate
 
   '@percy/cli-command@1.32.11(typescript@5.9.3)':
     dependencies:
@@ -10056,8 +10062,10 @@ snapshots:
     dependencies:
       '@percy/cli-command': 1.32.11(typescript@5.9.3)
     transitivePeerDependencies:
+      - bufferutil
       - supports-color
       - typescript
+      - utf-8-validate
 
   '@percy/cli-doctor@1.32.11(typescript@5.9.3)':
     dependencies:
@@ -10080,11 +10088,13 @@ snapshots:
     dependencies:
       '@percy/cli-command': 1.32.11(typescript@5.9.3)
       '@percy/logger': 1.32.11
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       which: 2.0.2
     transitivePeerDependencies:
+      - bufferutil
       - supports-color
       - typescript
+      - utf-8-validate
 
   '@percy/cli-pdf@1.32.11':
     dependencies:
@@ -10097,8 +10107,10 @@ snapshots:
       '@percy/cli-command': 1.32.11(typescript@5.9.3)
       yaml: 2.9.1
     transitivePeerDependencies:
+      - bufferutil
       - supports-color
       - typescript
+      - utf-8-validate
 
   '@percy/cli-upload@1.32.11(typescript@5.9.3)':
     dependencies:
@@ -10106,8 +10118,10 @@ snapshots:
       fast-glob: 3.3.3
       probe-image-size: 7.4.0
     transitivePeerDependencies:
+      - bufferutil
       - supports-color
       - typescript
+      - utf-8-validate
 
   '@percy/cli@1.32.11(typescript@5.9.3)':
     dependencies:
@@ -10160,7 +10174,7 @@ snapshots:
       adm-zip: 0.6.1
       busboy: 1.6.0
       content-disposition: 0.5.4
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       fast-glob: 3.3.3
       fast-xml-parser: 5.12.1
       micromatch: 4.0.8
@@ -11970,7 +11984,7 @@ snapshots:
       jest-worker: 24.9.0
       throat: 4.1.0
 
-  cross-spawn@6.0.7:
+  cross-spawn@6.0.8:
     dependencies:
       nice-try: 1.0.5
       path-key: 2.0.1
@@ -12352,7 +12366,7 @@ snapshots:
     dependencies:
       domelementtype: 2.3.0
 
-  dompurify@3.4.17:
+  dompurify@3.5.1:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -12904,7 +12918,7 @@ snapshots:
       '@humanwhocodes/config-array': 0.5.0
       ajv: 6.14.0
       chalk: 4.1.2
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       debug: 4.4.3(supports-color@8.1.1)
       doctrine: 3.0.0
       enquirer: 2.4.1
@@ -12954,7 +12968,7 @@ snapshots:
       '@ungap/structured-clone': 1.3.0
       ajv: 6.14.0
       chalk: 4.1.2
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       debug: 4.4.3(supports-color@8.1.1)
       doctrine: 3.0.0
       escape-string-regexp: 4.0.0
@@ -13038,7 +13052,7 @@ snapshots:
 
   execa@4.1.0:
     dependencies:
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       get-stream: 5.2.0
       human-signals: 1.1.1
       is-stream: 2.0.1
@@ -13050,7 +13064,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -13274,12 +13288,12 @@ snapshots:
 
   foreground-child@2.0.0:
     dependencies:
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       signal-exit: 3.0.7
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       signal-exit: 4.1.0
 
   forever-agent@0.6.1: {}
@@ -14064,7 +14078,7 @@ snapshots:
   istanbul-lib-processinfo@2.0.3:
     dependencies:
       archy: 1.0.0
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       istanbul-lib-coverage: 3.2.2
       p-map: 3.0.0
       rimraf: 3.0.2
@@ -15120,7 +15134,7 @@ snapshots:
     dependencies:
       ansi-styles: 3.2.1
       chalk: 2.4.2
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       memorystream: 0.3.1
       minimatch: 3.1.5
       pidtree: 0.3.1
@@ -17440,7 +17454,7 @@ snapshots:
       '@webpack-cli/serve': 3.0.1(webpack-cli@6.0.1)(webpack-dev-server@6.0.0)(webpack@5.105.3)
       colorette: 2.0.20
       commander: 12.1.0
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       envinfo: 7.21.0
       fastest-levenshtein: 1.0.16
       import-local: 3.2.0
