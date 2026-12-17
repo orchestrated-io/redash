@@ -152,6 +152,8 @@ RUN --mount=type=cache,target=/root/.cache/uv <<EOF
   uv sync $UV_OPTIONS $group_flags
 EOF
 
+RUN mkdir -p /opt/microsoft /opt/simba
+
 FROM python:3.13-slim-trixie
 
 EXPOSE 5000
@@ -167,31 +169,40 @@ RUN set -eux; \
     > /etc/apt/sources.list.d/trixie-proposed-updates.list
 
 # Runtime OS packages only (build tools stay in python-builder).
-RUN apt-get update && \
-  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-security upgrade && \
-  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade && \
-  DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
-  printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list && \
+ARG install_groups=main,athena
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked <<EOF
+  set -eux
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-security upgrade
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade
+  DEBIAN_FRONTEND=noninteractive apt-get -y upgrade
+  printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list
   printf 'Package: *\nPin: release a=sid\nPin-Priority: 100\n\nPackage: libc6 libc-bin libc-gconv-modules-extra zlib1g\nPin: release a=sid\nPin-Priority: 1001\n' \
-    > /etc/apt/preferences.d/sid-glibc.pref && \
-  apt-get update && \
-  DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install libc6 libc-bin zlib1g && \
-  DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade gzip libpcre2-8-0 && \
-  apt-get install -y --no-install-recommends \
-  libpq5 \
-  xmlsec1 && \
-  DEBIAN_FRONTEND=noninteractive apt-get remove -y --allow-remove-essential --purge \
-  perl-base \
-  libncursesw6 \
-  ncurses-bin \
-  ncurses-base && \
-  apt-get autoremove -y && \
-  apt-get clean && \
+    > /etc/apt/preferences.d/sid-glibc.pref
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install libc6 libc-bin zlib1g
+  DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade gzip libpcre2-8-0
+  runtime_pkgs="libpq5 xmlsec1"
+  if echo ",${install_groups}," | grep -q ',all_ds,'; then
+    runtime_pkgs="${runtime_pkgs} libmariadb3 libsybdb5 freetds-common unixodbc libodbc2 libodbcinst2 libsasl2-2 libsasl2-modules-gssapi-mit"
+  fi
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${runtime_pkgs}
+  # Athena-only ECR images are immutable (no in-container apt); drop perl for CVE surface.
+  if ! echo ",${install_groups}," | grep -q ',all_ds,'; then
+    DEBIAN_FRONTEND=noninteractive apt-get remove -y --allow-remove-essential --purge \
+      perl-base libncursesw6 ncurses-bin ncurses-base
+    apt-get autoremove -y
+  fi
+  apt-get clean
   rm -rf /var/lib/apt/lists/*
+EOF
 
 WORKDIR /app
 
 COPY --from=python-builder /usr/local /usr/local
+COPY --from=python-builder /etc/odbcinst.ini /etc/odbcinst.ini
+COPY --from=python-builder /opt/microsoft /opt/microsoft
+COPY --from=python-builder /opt/simba /opt/simba
 
 ARG athena_only_image=1
 COPY --chown=redash . /app
