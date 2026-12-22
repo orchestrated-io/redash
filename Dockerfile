@@ -54,7 +54,7 @@ RUN useradd --create-home redash
 RUN <<EOF
   set -e
   install_trixie_security_runtime_libs() {
-    # trixie-security point releases (glibc, krb5, sudo, nghttp2, zlib, brotli, zstd, …).
+    # trixie-security point releases (glibc, krb5, sudo/deb13u8+ for DSA-6727, nghttp2, zlib, brotli, zstd, …).
     apt-get install -y --no-install-recommends -t trixie-security \
       libbrotli1 zlib1g libc6 libc-bin sudo libnghttp2-14 libzstd1 \
       libkrb5-3 libgssapi-krb5-2 libk5crypto3 libkrb5support0 libcom-err2
@@ -71,7 +71,6 @@ RUN <<EOF
     build-essential \
     pwgen \
     libffi-dev \
-    sudo \
     git-core \
     libpq-dev \
     xmlsec1 \
