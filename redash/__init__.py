@@ -14,16 +14,14 @@ from redash.app import create_app  # noqa
 from redash.destinations import import_destinations
 from redash.query_runner import import_query_runners
 
-__version__ = "26.09.0-dev"
+__version__ = "26.9.0+athena4"
 
 
 if os.environ.get("REMOTE_DEBUG"):
     try:
         import debugpy
     except ImportError:
-        logging.getLogger(__name__).warning(
-            "REMOTE_DEBUG is set but debugpy is not installed (install the dev Poetry group)"
-        )
+        logging.getLogger(__name__).warning("REMOTE_DEBUG is set but debugpy is not installed (install the dev group)")
     else:
         debugpy.listen(("0.0.0.0", 5678))
         debugpy.wait_for_client()

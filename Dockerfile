@@ -31,6 +31,7 @@ USER redash
 
 WORKDIR /frontend
 COPY --chown=redash package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc /frontend/
+COPY --chown=redash patches /frontend/patches
 COPY --chown=redash viz-lib /frontend/viz-lib
 COPY --chown=redash scripts /frontend/scripts
 
@@ -94,7 +95,7 @@ RUN apt-get update && \
 
 WORKDIR /app
 
-COPY --from=ghcr.io/astral-sh/uv:0.11.6 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.11.15 /uv /usr/local/bin/uv
 
 ENV UV_PROJECT_ENVIRONMENT=/usr/local
 ENV UV_COMPILE_BYTECODE=1
@@ -187,6 +188,10 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked <<EOF
     runtime_pkgs="${runtime_pkgs} libmariadb3 libsybdb5 freetds-common unixodbc libodbc2 libodbcinst2 libsasl2-2 libsasl2-modules-gssapi-mit"
   fi
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${runtime_pkgs}
+  # trixie-security point releases (glibc, krb5, sudo/deb13u8+ for DSA-6727, nghttp2, zlib, brotli, zstd, …).
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -t trixie-security \
+    libbrotli1 zlib1g libc6 libc-bin sudo libnghttp2-14 libzstd1 \
+    libkrb5-3 libgssapi-krb5-2 libk5crypto3 libkrb5support0 libcom-err2
   # Athena-only ECR images are immutable (no in-container apt); drop perl for CVE surface.
   if ! echo ",${install_groups}," | grep -q ',all_ds,'; then
     DEBIAN_FRONTEND=noninteractive apt-get remove -y --allow-remove-essential --purge \
@@ -205,6 +210,8 @@ COPY --from=python-builder /opt/microsoft /opt/microsoft
 COPY --from=python-builder /opt/simba /opt/simba
 
 ARG athena_only_image=1
+ENV REDASH_ENABLED_QUERY_RUNNERS=redash.query_runner.athena,redash.query_runner.query_results
+
 COPY --chown=redash . /app
 COPY --from=frontend-builder --chown=redash /frontend/client/dist /app/client/dist
 # Frontend lockfiles are build-only; drop them so Inspector does not flag devDependency CVEs.

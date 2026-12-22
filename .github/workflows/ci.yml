@@ -3,9 +3,11 @@ on:
   push:
     branches:
       - master
+      - release/26.9-athena-only
   pull_request:
     branches:
       - master
+      - release/26.9-athena-only
 env:
   NODE_VERSION: 24
   PNPM_VERSION: 10.30.3

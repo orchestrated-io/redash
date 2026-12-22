@@ -6,7 +6,7 @@ const WebpackBuildNotifierPlugin = require("webpack-build-notifier");
 const { WebpackManifestPlugin } = require("webpack-manifest-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
-const LessPluginAutoPrefix = require("less-plugin-autoprefix");
+const LessAutoprefixPlugin = require("./scripts/less-autoprefix-plugin");
 const BundleAnalyzerPlugin = require("webpack-bundle-analyzer")
   .BundleAnalyzerPlugin;
 const ReactRefreshWebpackPlugin = require("@pmmmwh/react-refresh-webpack-plugin");
@@ -93,6 +93,11 @@ const config = {
       extensions: extensionPath,
       // DOMPurify 3 defaults to CJS in some webpack resolutions; use the browser UMD build.
       dompurify: require.resolve("dompurify/dist/purify.js"),
+      // query-string@6 require()s this; 0.5.0 is ESM-only (see client/app/__tests__/shims/).
+      "decode-uri-component": path.resolve(
+        __dirname,
+        "client/app/__tests__/shims/decode-uri-component.cjs"
+      ),
     },
     fallback: {
       fs: false,
@@ -231,7 +236,7 @@ const config = {
               lessOptions: {
                 plugins: [
                   // Uses browserslist from package.json (Autoprefixer 10+ no longer accepts `browsers`).
-                  new LessPluginAutoPrefix()
+                  new LessAutoprefixPlugin()
                 ],
                 javascriptEnabled: true
               }
