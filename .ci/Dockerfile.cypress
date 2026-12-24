@@ -4,6 +4,7 @@ ENV APP /usr/src/app
 WORKDIR $APP
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc $APP/
+COPY patches $APP/patches
 COPY viz-lib $APP/viz-lib
 RUN npm install -g pnpm@10.30.3 && pnpm install --frozen-lockfile > /dev/null
 
