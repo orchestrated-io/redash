@@ -41,6 +41,13 @@ exports.seedData = [
     },
   },
   {
+    route: "/api/groups/2/data_sources",
+    type: "json",
+    data: {
+      data_source_id: 1,
+    },
+  },
+  {
     route: "/api/destinations",
     type: "json",
     data: {

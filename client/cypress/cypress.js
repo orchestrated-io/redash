@@ -151,22 +151,6 @@ async function seedExampleUser(cookieJar, csrfToken) {
   }
 
   await loginAsAdmin(cookieJar, csrfToken);
-
-  const memberHeaders = {
-    Cookie: cookieJarToHeader(cookieJar),
-    "Content-Type": "application/json",
-    ...(csrfToken ? { "X-CSRFToken": csrfToken } : {}),
-  };
-  try {
-    const memberResp = await axios.post(
-      `${baseUrl}/api/groups/1/members`,
-      { user_id: createResp.data.id },
-      { headers: memberHeaders, validateStatus: () => true }
-    );
-    console.log(`POST /api/groups/1/members - ${memberResp.status}`);
-  } catch (err) {
-    console.log(`POST /api/groups/1/members - ${err.message}`);
-  }
 }
 
 function buildServer() {
