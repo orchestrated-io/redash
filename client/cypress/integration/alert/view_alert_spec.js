@@ -60,8 +60,12 @@ describe("View Alert", () => {
           cy.visit(this.alertUrl);
 
           // verify remove button not shown for non-author
-          cy.wait(["@Subscriptions"]);
-          cy.get("@RemoveButton").should("not.exist");
+          cy.getByTestId("AlertDestinations")
+            .contains("Test Email Destination")
+            .parent()
+            .within(() => {
+              cy.get(".remove-button").should("not.exist");
+            });
         });
     });
 
@@ -90,8 +94,12 @@ describe("View Alert", () => {
           cy.visit(this.alertUrl);
 
           // verify remove button also appears for admin
-          cy.wait(["@Subscriptions"]);
-          cy.get("@RemoveButton").should("exist");
+          cy.getByTestId("AlertDestinations")
+            .contains("Test Email Destination")
+            .parent()
+            .within(() => {
+              cy.get(".remove-button").should("exist");
+            });
         });
     });
   });

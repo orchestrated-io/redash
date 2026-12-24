@@ -40,6 +40,24 @@ function buildFormBody(data) {
     .join("&");
 }
 
+async function loginAsAdmin(cookieJar, csrfToken) {
+  const loginBody = buildFormBody({
+    email: "admin@redash.io",
+    password: "password",
+    ...(csrfToken ? { csrf_token: csrfToken } : {}),
+  });
+  const response = await axios.post(`${baseUrl}/login`, loginBody, {
+    headers: {
+      Cookie: cookieJarToHeader(cookieJar),
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    maxRedirects: 0,
+    validateStatus: () => true,
+  });
+  console.log(`POST /login (admin) - ${response.status}`);
+  Object.assign(cookieJar, parseSetCookieHeader(response.headers["set-cookie"]));
+}
+
 async function seedDatabase(seedValues) {
   let cookieJar = {};
   try {
@@ -130,6 +148,24 @@ async function seedExampleUser(cookieJar, csrfToken) {
     console.log(`POST ${inviteLink} - ${inviteResp.status}`);
   } catch (err) {
     console.log(`POST ${inviteLink} - ${err.message}`);
+  }
+
+  await loginAsAdmin(cookieJar, csrfToken);
+
+  const memberHeaders = {
+    Cookie: cookieJarToHeader(cookieJar),
+    "Content-Type": "application/json",
+    ...(csrfToken ? { "X-CSRFToken": csrfToken } : {}),
+  };
+  try {
+    const memberResp = await axios.post(
+      `${baseUrl}/api/groups/1/members`,
+      { user_id: createResp.data.id },
+      { headers: memberHeaders, validateStatus: () => true }
+    );
+    console.log(`POST /api/groups/1/members - ${memberResp.status}`);
+  } catch (err) {
+    console.log(`POST /api/groups/1/members - ${err.message}`);
   }
 }
 
