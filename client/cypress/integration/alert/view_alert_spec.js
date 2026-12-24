@@ -1,4 +1,13 @@
 describe("View Alert", () => {
+  before(() => {
+    cy.login();
+    cy.createUser({
+      name: "Example User",
+      email: "user@redash.io",
+      password: "password",
+    }).then(() => cy.login());
+  });
+
   beforeEach(function () {
     cy.login().then(() => {
       cy.createQuery({ query: "select 1 as col_name" })
@@ -35,15 +44,6 @@ describe("View Alert", () => {
   });
 
   describe("Alert Destination permissions", () => {
-    before(() => {
-      cy.login();
-      cy.createUser({
-        name: "Example User",
-        email: "user@redash.io",
-        password: "password",
-      }).then(() => cy.login());
-    });
-
     it("hides remove button from non-author", function () {
       cy.server();
       cy.route("GET", "**/api/alerts/*/subscriptions").as("Subscriptions");

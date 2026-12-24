@@ -24,13 +24,16 @@ describe("Create Destination", () => {
 
   it("shows a custom error message when destination name is already taken", () => {
     const destinationName = "Duplicate Email Destination";
-    cy.createDestination(destinationName, "email").then(() => {
+    cy.createDestination(destinationName, "email", { addresses: "test@example.com" }).then((response) => {
+      expect(response.status).to.eq(200);
+
       cy.visit("/destinations/new");
 
       cy.getByTestId("SearchSource").type("Email");
       cy.getByTestId("CreateSourceDialog").contains("Email").click();
 
       cy.getByTestId("Name").type(destinationName);
+      cy.getByTestId("Addresses").type("test@example.com");
       cy.getByTestId("CreateSourceSaveButton").click();
 
       cy.contains(`Alert Destination with the name ${destinationName} already exists.`);
