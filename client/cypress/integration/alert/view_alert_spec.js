@@ -5,7 +5,7 @@ describe("View Alert", () => {
       name: "Example User",
       email: "user@redash.io",
       password: "password",
-    }).then(() => cy.login());
+    });
   });
 
   beforeEach(function () {
