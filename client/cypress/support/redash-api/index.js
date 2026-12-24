@@ -117,8 +117,8 @@ Cypress.Commands.add("createUser", ({ name, email, password }) => {
     }
 
     if (status === 400 && body.message === "Email already taken.") {
-      // all is good, do nothing
-      return;
+      // all is good, keep going as admin for subsequent API calls
+      return cy.login();
     }
 
     const id = get(body, "id");
@@ -128,7 +128,7 @@ Cypress.Commands.add("createUser", ({ name, email, password }) => {
       url: body.invite_link,
       form: true,
       body: { password },
-    });
+    }).then(() => cy.login());
   });
 });
 

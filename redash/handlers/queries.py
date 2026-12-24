@@ -171,16 +171,18 @@ def require_access_to_dropdown_queries(user, query_def):
     dropdown_query_ids = set([str(p["queryId"]) for p in parameters if p["type"] == "query"])
 
     if dropdown_query_ids:
-        groups = models.Query.all_groups_for_query_ids(dropdown_query_ids)
+        group_rows = models.Query.all_groups_for_query_ids(dropdown_query_ids)
+        queries_with_groups = {str(row.query_id) for row in group_rows}
 
-        if len(groups) < len(dropdown_query_ids):
+        if queries_with_groups != dropdown_query_ids:
             abort(
                 400,
                 message="You are trying to associate a dropdown query that does not have a matching group. "
                 "Please verify the dropdown query id you are trying to associate with this query.",
             )
 
-        require_access(dict(groups), user, view_only)
+        access_groups = {row.group_id: row.view_only for row in group_rows}
+        require_access(access_groups, user, view_only)
 
 
 class QueryListResource(BaseQueryListResource):

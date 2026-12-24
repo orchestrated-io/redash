@@ -32,6 +32,21 @@ exports.seedData = [
       type: "pg",
     },
   },
+  // Data sources are not auto-linked to the default group; Cypress needs ACL rows for query APIs.
+  {
+    route: "/api/groups/1/data_sources",
+    type: "json",
+    data: {
+      data_source_id: 1,
+    },
+  },
+  {
+    route: "/api/groups/2/data_sources",
+    type: "json",
+    data: {
+      data_source_id: 1,
+    },
+  },
   {
     route: "/api/destinations",
     type: "json",

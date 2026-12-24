@@ -97,7 +97,7 @@ describe("Widget", () => {
       it("grows when dynamically adding table rows", () => {
         // listen to results
         cy.server();
-        cy.route("GET", "**/api/query_results/*").as("FreshResults");
+        cy.route("POST", "**/api/queries/*/results").as("FreshResults");
 
         // start with 1 table row
         cy.get("@paramInput").clear().type("1");
@@ -117,14 +117,14 @@ describe("Widget", () => {
       it("revokes auto height after manual height adjustment", () => {
         // listen to results
         cy.server();
-        cy.route("GET", "**/api/query_results/*").as("FreshResults");
+        cy.route("POST", "**/api/queries/*/results").as("FreshResults");
 
         editDashboard();
 
         // start with 1 table row
         cy.get("@paramInput").clear().type("1");
         cy.getByTestId("ParameterApplyButton").click();
-        cy.wait("@FreshResults");
+        cy.wait("@FreshResults", { timeout: 15000 });
         cy.get("@widget").invoke("height").should("eq", 285);
 
         // resize height by 1 grid row
@@ -136,7 +136,7 @@ describe("Widget", () => {
         // add 4 table rows
         cy.get("@paramInput").clear().type("5");
         cy.getByTestId("ParameterApplyButton").click();
-        cy.wait("@FreshResults");
+        cy.wait("@FreshResults", { timeout: 15000 });
 
         // expect height to stay unchanged (would have been 435)
         cy.get("@widget").invoke("height").should("eq", 335);

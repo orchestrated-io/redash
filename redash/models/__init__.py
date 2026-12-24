@@ -747,12 +747,13 @@ class Query(ChangeTrackingMixin, TimestampMixin, BelongsToOrgMixin, db.Model):
 
     @classmethod
     def all_groups_for_query_ids(cls, query_ids):
-        query = """SELECT group_id, view_only
+        ids = tuple(int(query_id) for query_id in query_ids)
+        query = """SELECT queries.id AS query_id, data_source_groups.group_id, data_source_groups.view_only
                    FROM queries
                    JOIN data_source_groups ON queries.data_source_id = data_source_groups.data_source_id
                    WHERE queries.id in :ids"""
 
-        return db.session.execute(query, {"ids": tuple(query_ids)}).fetchall()
+        return db.session.execute(query, {"ids": ids}).fetchall()
 
     def update_latest_result_by_query_hash(self):
         query_hash = self.query_hash
