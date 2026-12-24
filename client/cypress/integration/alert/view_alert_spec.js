@@ -41,7 +41,7 @@ describe("View Alert", () => {
         name: "Example User",
         email: "user@redash.io",
         password: "password",
-      });
+      }).then(() => cy.login());
     });
 
     it("hides remove button from non-author", function () {

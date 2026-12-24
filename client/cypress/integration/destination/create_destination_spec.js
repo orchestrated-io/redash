@@ -23,16 +23,17 @@ describe("Create Destination", () => {
   });
 
   it("shows a custom error message when destination name is already taken", () => {
-    cy.createDestination("Slack Destination", "slack").then(() => {
+    const destinationName = "Duplicate Email Destination";
+    cy.createDestination(destinationName, "email").then(() => {
       cy.visit("/destinations/new");
 
-      cy.getByTestId("SearchSource").type("Slack");
-      cy.getByTestId("CreateSourceDialog").contains("Slack").click();
+      cy.getByTestId("SearchSource").type("Email");
+      cy.getByTestId("CreateSourceDialog").contains("Email").click();
 
-      cy.getByTestId("Name").type("Slack Destination");
+      cy.getByTestId("Name").type(destinationName);
       cy.getByTestId("CreateSourceSaveButton").click();
 
-      cy.contains("Alert Destination with the name Slack Destination already exists.");
+      cy.contains(`Alert Destination with the name ${destinationName} already exists.`);
     });
   });
 });
