@@ -153,7 +153,8 @@ RUN --mount=type=cache,target=/root/.cache/uv <<EOF
   uv sync $UV_OPTIONS $group_flags
 EOF
 
-RUN mkdir -p /opt/microsoft /opt/simba
+# Ensure COPY sources exist when install_groups omits all_ds (e.g. Cypress compose).
+RUN mkdir -p /opt/microsoft /opt/simba && touch /etc/odbcinst.ini
 
 FROM python:3.13-slim-trixie
 
