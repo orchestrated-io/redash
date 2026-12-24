@@ -1,13 +1,4 @@
 describe("View Alert", () => {
-  before(() => {
-    cy.login();
-    cy.createUser({
-      name: "Example User",
-      email: "user@redash.io",
-      password: "password",
-    });
-  });
-
   beforeEach(function () {
     cy.login().then(() => {
       cy.createQuery({ query: "select 1 as col_name" })
