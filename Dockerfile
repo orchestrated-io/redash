@@ -211,7 +211,6 @@ COPY --from=python-builder /opt/microsoft /opt/microsoft
 COPY --from=python-builder /opt/simba /opt/simba
 
 ARG athena_only_image=1
-ENV REDASH_ENABLED_QUERY_RUNNERS=redash.query_runner.athena,redash.query_runner.query_results
 
 COPY --chown=redash . /app
 COPY --from=frontend-builder --chown=redash /frontend/client/dist /app/client/dist
