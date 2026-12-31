@@ -35,15 +35,6 @@ describe("View Alert", () => {
   });
 
   describe("Alert Destination permissions", () => {
-    before(() => {
-      cy.login();
-      cy.createUser({
-        name: "Example User",
-        email: "user@redash.io",
-        password: "password",
-      });
-    });
-
     it("hides remove button from non-author", function () {
       cy.server();
       cy.route("GET", "**/api/alerts/*/subscriptions").as("Subscriptions");
@@ -69,8 +60,12 @@ describe("View Alert", () => {
           cy.visit(this.alertUrl);
 
           // verify remove button not shown for non-author
-          cy.wait(["@Subscriptions"]);
-          cy.get("@RemoveButton").should("not.exist");
+          cy.getByTestId("AlertDestinations")
+            .contains("Test Email Destination")
+            .parent()
+            .within(() => {
+              cy.get(".remove-button").should("not.exist");
+            });
         });
     });
 
@@ -99,8 +94,12 @@ describe("View Alert", () => {
           cy.visit(this.alertUrl);
 
           // verify remove button also appears for admin
-          cy.wait(["@Subscriptions"]);
-          cy.get("@RemoveButton").should("exist");
+          cy.getByTestId("AlertDestinations")
+            .contains("Test Email Destination")
+            .parent()
+            .within(() => {
+              cy.get(".remove-button").should("exist");
+            });
         });
     });
   });

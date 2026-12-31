@@ -48,7 +48,7 @@ jobs:
       - name: Build Docker Images
         run: |
           set -x
-          docker compose build --build-arg install_groups="main,athena,dev" --build-arg skip_frontend_build=true
+          docker compose build --build-arg install_groups="main,all_ds,dev" --build-arg athena_only_image=0 --build-arg skip_frontend_build=true
           docker compose up -d
           sleep 10
       - name: Create Test Database

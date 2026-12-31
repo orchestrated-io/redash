@@ -73,7 +73,8 @@
     "sql-formatter": "git+https://github.com/getredash/sql-formatter.git",
     "universal-router": "^8.3.0",
     "use-debounce": "^3.1.0",
-    "use-media": "^1.4.0"
+    "use-media": "^1.4.0",
+    "elliptic": "^6.6.0"
   },
   "devDependencies": {
     "@babel/cli": "^7.28.6",
@@ -259,7 +260,8 @@
       "moment": "^2.31.0",
       "protocol-buffers-schema": "^3.6.1",
       "fast-xml-parser": "^5.12.0",
-      "yaml": "^2.8.3"
+      "yaml": "^2.8.3",
+      "dompurify": "^3.5.0"
     },
     "patchedDependencies": {
       "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch"

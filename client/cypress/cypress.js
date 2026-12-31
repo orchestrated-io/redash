@@ -40,6 +40,24 @@ function buildFormBody(data) {
     .join("&");
 }
 
+async function loginAsAdmin(cookieJar, csrfToken) {
+  const loginBody = buildFormBody({
+    email: "admin@redash.io",
+    password: "password",
+    ...(csrfToken ? { csrf_token: csrfToken } : {}),
+  });
+  const response = await axios.post(`${baseUrl}/login`, loginBody, {
+    headers: {
+      Cookie: cookieJarToHeader(cookieJar),
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    maxRedirects: 0,
+    validateStatus: () => true,
+  });
+  console.log(`POST /login (admin) - ${response.status}`);
+  Object.assign(cookieJar, parseSetCookieHeader(response.headers["set-cookie"]));
+}
+
 async function seedDatabase(seedValues) {
   let cookieJar = {};
   try {
@@ -82,6 +100,57 @@ async function seedDatabase(seedValues) {
       console.log(`POST ${request.route} - ${err.message}`);
     }
   }
+
+  await seedExampleUser(cookieJar, csrfToken);
+}
+
+async function seedExampleUser(cookieJar, csrfToken) {
+  const jsonHeaders = {
+    Cookie: cookieJarToHeader(cookieJar),
+    "Content-Type": "application/json",
+    ...(csrfToken ? { "X-CSRFToken": csrfToken } : {}),
+  };
+
+  let createResp;
+  try {
+    createResp = await axios.post(
+      `${baseUrl}/api/users?no_invite=yes`,
+      { name: "Example User", email: "user@redash.io" },
+      { headers: jsonHeaders, validateStatus: () => true }
+    );
+    console.log(`POST /api/users?no_invite=yes - ${createResp.status}`);
+  } catch (err) {
+    console.log(`POST /api/users?no_invite=yes - ${err.message}`);
+    return;
+  }
+
+  if (createResp.status === 400 && createResp.data?.message === "Email already taken.") {
+    return;
+  }
+  if (createResp.status < 200 || createResp.status >= 300) {
+    return;
+  }
+
+  const inviteLink = createResp.data.invite_link;
+  if (!inviteLink) {
+    return;
+  }
+
+  try {
+    const inviteResp = await axios.post(`${baseUrl}${inviteLink}`, buildFormBody({ password: "password" }), {
+      headers: {
+        Cookie: cookieJarToHeader(cookieJar),
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      maxRedirects: 0,
+      validateStatus: () => true,
+    });
+    console.log(`POST ${inviteLink} - ${inviteResp.status}`);
+  } catch (err) {
+    console.log(`POST ${inviteLink} - ${err.message}`);
+  }
+
+  await loginAsAdmin(cookieJar, csrfToken);
 }
 
 function buildServer() {

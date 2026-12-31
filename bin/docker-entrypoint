@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+if [ -f /app/.athena_only_query_runners ]; then
+  # shellcheck source=/dev/null
+  . /app/.athena_only_query_runners
+fi
+
 scheduler() {
   echo "Starting RQ scheduler..."
 

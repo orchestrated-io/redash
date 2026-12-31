@@ -91,6 +91,8 @@ const config = {
     alias: {
       "@": appPath,
       extensions: extensionPath,
+      // DOMPurify 3 defaults to CJS in some webpack resolutions; use the browser UMD build.
+      dompurify: require.resolve("dompurify/dist/purify.js"),
       // query-string@6 require()s this; 0.5.0 is ESM-only (see client/app/__tests__/shims/).
       "decode-uri-component": path.resolve(
         __dirname,
