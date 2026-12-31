@@ -184,15 +184,17 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked <<EOF
   apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install libc6 libc-bin zlib1g
   DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade gzip libpcre2-8-0
-  runtime_pkgs="libpq5 xmlsec1"
+  # psycopg2-binary bundles its own libpq/krb5, so Athena-only images need neither from Debian
+  # (krb5 1.21.3 has no trixie fix for CVE-2026-137717/144713/144714/144715).
+  runtime_pkgs="xmlsec1"
+  security_pkgs="libbrotli1 zlib1g libc6 libc-bin sudo libnghttp2-14 libzstd1"
   if echo ",${install_groups}," | grep -q ',all_ds,'; then
-    runtime_pkgs="${runtime_pkgs} libmariadb3 libsybdb5 freetds-common unixodbc libodbc2 libodbcinst2 libsasl2-2 libsasl2-modules-gssapi-mit"
+    runtime_pkgs="${runtime_pkgs} libpq5 libmariadb3 libsybdb5 freetds-common unixodbc libodbc2 libodbcinst2 libsasl2-2 libsasl2-modules-gssapi-mit"
+    security_pkgs="${security_pkgs} libkrb5-3 libgssapi-krb5-2 libk5crypto3 libkrb5support0 libcom-err2"
   fi
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ${runtime_pkgs}
   # trixie-security point releases (glibc, krb5, sudo/deb13u8+ for DSA-6727, nghttp2, zlib, brotli, zstd, …).
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -t trixie-security \
-    libbrotli1 zlib1g libc6 libc-bin sudo libnghttp2-14 libzstd1 \
-    libkrb5-3 libgssapi-krb5-2 libk5crypto3 libkrb5support0 libcom-err2
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -t trixie-security ${security_pkgs}
   # Athena-only ECR images are immutable (no in-container apt); drop perl for CVE surface.
   if ! echo ",${install_groups}," | grep -q ',all_ds,'; then
     DEBIAN_FRONTEND=noninteractive apt-get remove -y --allow-remove-essential --purge \
