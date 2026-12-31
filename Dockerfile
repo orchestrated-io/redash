@@ -11,7 +11,7 @@ RUN set -eux; \
   DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade && \
   DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
   printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list && \
-  printf 'Package: *\nPin: release a=sid\nPin-Priority: 100\n\nPackage: zlib1g\nPin: release a=sid\nPin-Priority: 1001\n' \
+  printf 'Package: *\nPin: release a=unstable\nPin-Priority: 100\n\nPackage: zlib1g\nPin: release a=unstable\nPin-Priority: 1001\n' \
     > /etc/apt/preferences.d/sid-zlib.pref && \
   apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install zlib1g && \
@@ -61,7 +61,8 @@ EOF
 FROM python:3.13-slim-trixie AS python-builder
 
 # trixie-security / trixie-updates for stable security fixes; trixie-proposed-updates for
-# in-flight fixes. CVE backports for glibc/zlib may require a pinned sid install after upgrades.
+# in-flight fixes. No sid packages here: only /usr/local is copied out of this stage, and sid's
+# glibc conflicts with trixie's libc6-dev.
 RUN set -eux; \
   printf 'deb http://deb.debian.org/debian-security trixie-security main\n' \
     > /etc/apt/sources.list.d/trixie-security.list; \
@@ -74,12 +75,6 @@ RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-security upgrade && \
   DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade && \
   DEBIAN_FRONTEND=noninteractive apt-get -y upgrade && \
-  printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list && \
-  printf 'Package: *\nPin: release a=sid\nPin-Priority: 100\n\nPackage: libc6 libc-bin libc-gconv-modules-extra zlib1g\nPin: release a=sid\nPin-Priority: 1001\n' \
-    > /etc/apt/preferences.d/sid-glibc.pref && \
-  apt-get update && \
-  DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install libc6 libc-bin zlib1g && \
-  DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade gzip libpcre2-8-0 && \
   apt-get install -y --no-install-recommends \
   pkg-config \
   curl \
@@ -179,7 +174,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked <<EOF
   DEBIAN_FRONTEND=noninteractive apt-get -y -t trixie-updates upgrade
   DEBIAN_FRONTEND=noninteractive apt-get -y upgrade
   printf 'deb http://deb.debian.org/debian sid main\n' > /etc/apt/sources.list.d/sid.list
-  printf 'Package: *\nPin: release a=sid\nPin-Priority: 100\n\nPackage: libc6 libc-bin libc-gconv-modules-extra zlib1g\nPin: release a=sid\nPin-Priority: 1001\n' \
+  printf 'Package: *\nPin: release a=unstable\nPin-Priority: 100\n\nPackage: libc6 libc-bin libc-gconv-modules-extra zlib1g\nPin: release a=unstable\nPin-Priority: 1001\n' \
     > /etc/apt/preferences.d/sid-glibc.pref
   apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get -y -t sid install libc6 libc-bin zlib1g
